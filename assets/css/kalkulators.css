@@ -8,14 +8,7 @@
   --r:8px;
   color-scheme:light;
 }
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
-  --bg:#0e1417; --surface:#151d21; --sunk:#1b252a; --ink:#e3eaed; --muted:#93a2aa; --line:#27333a;
-  --accent:#57b3c7; --accent-ink:#06171c; --accent-soft:#163039;
-  --good:#5cc48b; --good-soft:#15301f; --bad:#ef7d6c; --bad-soft:#3a1b16; --warn:#e0b24a; --warn-soft:#33290f; color-scheme:dark}}
-:root[data-theme="dark"]{
-  --bg:#0e1417; --surface:#151d21; --sunk:#1b252a; --ink:#e3eaed; --muted:#93a2aa; --line:#27333a;
-  --accent:#57b3c7; --accent-ink:#06171c; --accent-soft:#163039;
-  --good:#5cc48b; --good-soft:#15301f; --bad:#ef7d6c; --bad-soft:#3a1b16; --warn:#e0b24a; --warn-soft:#33290f; color-scheme:dark}
+
 *{box-sizing:border-box}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 img{max-width:100%}
@@ -193,8 +186,7 @@ details.sched[open]>summary h2::after{content:"−"}
 .sn a:focus-visible{outline:2px solid var(--sn-acc);outline-offset:-2px}
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:1300;background:#12302b}
 @media (max-width:560px){.sn{gap:0}.sn ul{margin-left:0;width:100%;justify-content:space-between}.sn .sn-brand{padding-top:10px;white-space:normal}.sn a{padding:10px 8px}}
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .sn{--sn-bg:#0b1f1c}}
-:root[data-theme="dark"] .sn{--sn-bg:#0b1f1c}
+
 .info-b{border:0;background:none;color:var(--accent);font-size:16px;cursor:pointer;padding:0 4px;vertical-align:middle;min-width:28px;min-height:28px}
 .info-t{margin:-4px 0 10px;padding:8px 12px;background:var(--accent-soft);border-radius:var(--r)}
 
@@ -202,8 +194,8 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
    DIZAINS – energoefektivakaeka.lv stils (Montserrat, zaļā krāsu palete).
    Šie noteikumi pārraksta kalkulatora pamata krāsas un fontus.
    ===================================================================== */
-:root,:root[data-theme="light"]{
-  --bg:#f6f8f4; --surface:#ffffff; --sunk:#eef1ea; --ink:#111; --muted:rgba(0,0,0,.62); --line:#dfe4d9;
+:root,:root[data-theme]{
+  --bg:#eef6e7; --surface:#ffffff; --sunk:#e0f2d8; --ink:#111; --muted:rgba(0,0,0,.62); --line:#cfe0c3;
   --accent:#20542b; --accent-ink:#ffffff; --accent-soft:#e0f2d8;
   --good:#2d6b1f; --good-soft:#e0f2d8; --bad:#b23a2a; --bad-soft:#f8e3df; --warn:#7a3a00; --warn-soft:#fff4e5;
   --g:#7cb33e; --g-light:#81b544; --orange:#f15025;
@@ -241,3 +233,5 @@ header.top .sub{color:var(--muted);max-width:760px;font-size:.95rem}
 .seg button{color:var(--accent);font-weight:600}
 .seg button[aria-pressed=true]{background:var(--accent);color:#fff}
 .stp{background:var(--accent);color:#fff}
+/* kontroles rinda nav vajadzīga iedzīvotājiem */
+#k-ctrl{display:none!important}
