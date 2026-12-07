@@ -18,7 +18,7 @@
 <div class="wrap">
 <header class="top">
   <h1>Daudzdzīvokļu dzīvojamās mājas indikatīvais atjaunošanas izmaksu kalkulators</h1>
-  <p class="sub" style="max-width:none;margin-top:14px;background:var(--warn-soft);border-left:4px solid var(--orange);color:var(--ink);padding:10px 14px;border-radius:0 var(--r) var(--r) 0"><b>Uzmanību! Aprēķini ir indikatīvi un tie var atšķirties reālajā dzīvē.</b> Ēkas atjaunošanas izmaksas nosaka vairāku faktoru kopums, ko nav iespējams ietvert universālā veidā visām daudzdzīvokļu ēkām un to veidiem. Precīzas ēkas atjaunošanas izmaksas ir unikālas katram projektam.</p>
+  <p class="sub" style="max-width:none;margin-top:14px;background:var(--warn-soft);border-left:4px solid var(--orange);color:var(--ink);padding:10px 14px;border-radius:0 var(--r) var(--r) 0"><b>Uzmanību! Aprēķini ir indikatīvi un atšķirties reālā situācijā.</b> Ēkas atjaunošanas izmaksas nosaka vairāku faktoru kopums, ko nav iespējams ietvert universālā veidā visām daudzdzīvokļu ēkām.</p>
 </header>
 
 <div class="grid">
@@ -26,35 +26,35 @@
   <section class="q">
     <h2><span class="k">1</span>Informācija par dzīvokli un ēku</h2>
     <div class="row2">
-      <label class="f full"><span>Jūsu dzīvokļa platība, pēc kuras nama pārvaldnieks izraksta rēķinus <span class="u">m²</span></span><input type="text" inputmode="decimal" id="dz" placeholder="piem. 54,3"></label>
-      <label class="f"><span>Dzīvokļu kopējā platība <span class="u">m²</span></span><input type="text" inputmode="decimal" id="ap" placeholder="piem. 1850"></label>
+      <label class="f full"><span>Jūsu dzīvokļa platība <span class="u">m²</span></span><input type="text" inputmode="decimal" id="dz" placeholder="piem. 54,3"></label>
+      <label class="f"><span>Dzīvokļu kopējā platība ēkā <span class="u">m²</span></span><input type="text" inputmode="decimal" id="ap" placeholder="piem. 1850"></label>
       <label class="f"><span>Ēkas sērija</span><select id="ser"></select></label>
-      <label class="f full"><span>Ēkas kopējā lietderīgā platība, ja zināt <span class="u">m²</span> <button type="button" class="info-b" id="info1" aria-expanded="false" aria-controls="info1-t" aria-label="Kur atrast platību">ⓘ</button></span><input type="text" inputmode="decimal" id="tot" placeholder="nav obligāti"></label>
-      <p class="hint info-t full" id="info1-t" hidden style="margin:0">Ja nav zināma dzīvokļa platība, to meklē <a href="https://www.kadastrs.lv" target="_blank" rel="noopener">kadastrs.lv</a>.</p>
+      <label class="f full"><span>Ēkas kopējā lietderīgā platība<span class="u">m²</span> <button type="button" class="info-b" id="info1" aria-expanded="false" aria-controls="info1-t" aria-label="Kur atrast platību">ⓘ</button></span><input type="text" inputmode="decimal" id="tot" placeholder="nav obligāti"></label>
+      <p class="hint info-t full" id="info1-t" hidden style="margin:0">Ja nav zināma kāda no platībām, to meklē <a href="https://www.kadastrs.lv" target="_blank" rel="noopener">kadastrs.lv</a>.</p>
     </div>
   </section>
 
   <section class="q">
-    <h2><span class="k">2</span>Kādi darbi plānoti?</h2>
-    <span class="seg" role="group" aria-label="Izmaksu ievade"><button type="button" data-cm="works" aria-pressed="true">Izvēlos darbus</button><button type="button" data-cm="total" aria-pressed="false">Zināma izmaksu summa</button></span>
+    <h2><span class="k">2</span>Plānotie atjaunošanas darbi</h2>
+    <span class="seg" role="group" aria-label="Izmaksu ievade"><button type="button" data-cm="works" aria-pressed="true">Izvēlos darbus</button><button type="button" data-cm="total" aria-pressed="false">Man ir zināmas precīzas izmaksas</button></span>
     <div id="cm-works">
       <label class="f" id="fas-w" style="margin-bottom:8px"><span>Plānotais fasādes siltināšanas veids</span><select id="fas">
         <option value="">Nezinu</option>
-        <option value="apm">Apmestā fasāde – siltinājums ar apmetumu (aptuveni)</option>
-        <option value="vent">Ventilējamā fasāde – apdare ar paneļiem</option>
+        <option value="apm">Apmestā fasāde</option>
+        <option value="vent">Ventilējamā fasāde</option>
         <option value="koka">Rūpnieciski ražoti koka karkasa paneļi</option>
       </select></label>
       <div class="pk" id="pk" role="radiogroup" aria-label="Darbu apjoms"></div>
       <div class="works" id="works" hidden></div>
-      <p class="hint" style="margin-top:8px;color:var(--bad);font-weight:600">Izmaksas ir indikatīvas, un aprēķinam ir informatīvs raksturs. Precīzas ēkas atjaunošanas izmaksas būs zināmas pēc ēkas tehniskās apsekošanas un būvdarbu iepirkuma (cenu aptaujas) rezultātiem.</p>
+      <p class="hint" style="margin-top:8px;color:var(--bad);font-weight:600">Izmaksas ir indikatīvas, un aprēķinam ir informatīvs raksturs. Precīzas ēkas atjaunošanas izmaksas būs zināmas pēc ēkas tehniskās apsekošanas un būvdarbu iepirkuma rezultātiem.</p>
       <p class="hint" id="works-hint" style="margin-top:8px">Darbu saraksts atbilst energosertifikāta pielikumā un tehniskās apsekošanas aktā norādītajiem pasākumiem. Ja nezināt, atstājiet atzīmēto – tas ir parasts pilnas atjaunošanas komplekts.</p>
     </div>
     <div id="cm-total" hidden>
-      <label class="f"><span>Zināma izmaksu summa visai ēkai ar PVN – sava tāme vai kontroltāme <span class="u">€</span></span><input type="text" inputmode="decimal" id="own" placeholder="no tāmes vai pārvaldnieka"></label>
+      <label class="f"><span>Zināma izmaksu summa visai ēkai ar PVN <span class="u">€</span></span><input type="text" inputmode="decimal" id="own" placeholder="no tāmes vai pārvaldnieka"></label>
       <label class="f" style="margin-top:8px"><span>Ko ietver summa</span><select id="ownType"><option value="works">Būvdarbu tāme (bez projektēšanas, uzraudzības un projekta vadības)</option><option value="total">Kopējās projekta izmaksas (ar projektēšanu, uzraudzību un projekta vadību)</option></select></label>
       <label class="ck" style="margin-top:8px"><input type="checkbox" id="resIn"><span>Summā jau ir iekļauta finanšu rezerve</span></label>
       <label class="f" id="resPct-w" style="margin-top:8px"><span>Finanšu rezerve, ko pieskaitīt <span class="u">% no summas</span></span><input type="text" inputmode="decimal" id="resPct" value="3"></label>
-      <p class="hint" style="margin-top:6px">Ja ēkai jau ir tāme vai aplēse, ierakstiet kopējo summu – aprēķins to sadalīs pa dzīvokļiem. Ja summā nav finanšu rezerves neparedzētiem darbiem un cenu izmaiņām, kalkulators to pieskaita.<span id="own-heat"> Apkures ietaupījumu rēķina kā pilnai atjaunošanai, ja vien nav ievadīts ietaupījums no energosertifikāta.</span></p>
+      <p class="hint" style="margin-top:6px">Ja ēkai jau ir tāme vai aplēse, ierakstiet kopējo summu.<span id="own-heat"> Apkures ietaupījumu rēķina kā pilnai atjaunošanai, ja vien nav ievadīts ietaupījums no energosertifikāta.</span></p>
     </div>
   </section>
 
