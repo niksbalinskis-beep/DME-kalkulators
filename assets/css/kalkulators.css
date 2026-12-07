@@ -240,3 +240,18 @@ header.top .sub{color:var(--muted);max-width:760px;font-size:.95rem}
 #c-apt,#c-house{white-space:nowrap;font-size:clamp(16px,1.75vw,24px)}
 #c-apt{width:max-content}
 @media (min-width:621px){#c-apt,#c-house{letter-spacing:-.01em}}
+
+/* paslēpti paskaidrojumi pēc Nika komentāriem */
+#works-hint,#fee-bank,#fee-altum{display:none!important}
+/* darbu komplekti */
+.pk{display:grid;gap:8px;margin-bottom:10px}
+.pkc{position:relative;display:flex;align-items:stretch;gap:6px}
+.pko{flex:1;display:flex;gap:10px;align-items:flex-start;background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:10px 12px;cursor:pointer}
+.pko:has(input:checked){border-color:var(--accent);background:var(--accent-soft);box-shadow:0 0 0 1px var(--accent) inset}
+.pko input{margin-top:3px;accent-color:var(--accent);width:18px;height:18px;flex:none}
+.pko b{display:block;font-weight:600;color:var(--ink)}
+.pko small{display:block;color:var(--muted);font-size:12.5px}
+.pki{flex:none;width:44px;font:inherit;font-size:18px;color:var(--accent);background:#fff;border:1px solid var(--line);border-radius:var(--r);cursor:pointer}
+.pki:hover,.pki[aria-expanded=true]{background:var(--accent-soft);border-color:var(--accent)}
+.pop{position:absolute;z-index:20;left:0;right:0;top:calc(100% + 4px);background:#fff;border:1px solid var(--accent);border-radius:var(--r);box-shadow:0 8px 24px rgba(0,0,0,.18);padding:12px 14px;font-size:13px;line-height:1.45}
+.pop ul{margin:6px 0 6px;padding-left:18px}.pop p{margin:6px 0 0;color:var(--muted)}

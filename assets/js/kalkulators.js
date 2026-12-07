@@ -31,6 +31,26 @@ g('city').add(new Option(`Nezinu – Latvijas vidējais (${fmt(TAR_AVG,2)} €/M
 const TS=[...TAR].map((t,i)=>[t,i]).sort((a,b)=>a[0][0].localeCompare(b[0][0],'lv'));
 TS.forEach(([t,i])=>g('city').add(new Option(`${t[0]} – ${fmt(t[2],2)} €/MWh`,String(i))));
 g('works').innerHTML=WORKS.map((w,i)=>`<label class="ck"><input type="checkbox" id="w${i}" ${w[2]?'checked':''}><span>${esc(w[1])}</span></label>`).join('');
+// darbu komplekti (līdz 5 opcijām) ar paskaidrojumiem
+const P_PART=['fasade','cokols','jumts','beni','pagrabs','logi','durvis'];
+const PACKS=[
+ {k:'part',n:'Daļēja atjaunošana',d:'Tikai siltināšana: fasāde, jumts, logi',keys:P_PART},
+ {k:'std',n:'Standarta atjaunošana',d:'Siltināšana un apkures sistēmas sakārtošana',keys:[...P_PART,'vent','apks']},
+ {k:'stdb',n:'Standarta ar balkoniem',d:'Standarta komplekts un balkonu, lodžiju atjaunošana',keys:[...P_PART,'vent','apks','balkoni','lodz']},
+ {k:'full',n:'Pilna atjaunošana',d:'Visi galvenie darbi, arī inženiersistēmas un kāpņu telpas',keys:[...P_PART,'vent','apkure','uk','elektro','zibens','kapnu','logik','balkoni','lodz']},
+ {k:'own',n:'Izvēlēšos pats',d:'Atzīmēšu katru darbu atsevišķi',keys:null}
+];
+let curPack='full';
+const packNote=p=>p.keys?`<b>${esc(p.n)} ietver:</b><ul>${p.keys.map(k=>`<li>${esc(WORKS.find(w=>w[0]===k)[1])}</li>`).join('')}</ul>${p.k==='full'?'<p>Lifta nomaiņa un mehāniskā ventilācija nav iekļauta – tos var pievienot, izvēloties „Izvēlēšos pats”.</p>':''}`:'Tiks parādīts viss darbu saraksts, kurā var atzīmēt katru darbu atsevišķi.';
+g('pk').innerHTML=PACKS.map(p=>`<div class="pkc"><label class="pko"><input type="radio" name="pack" value="${p.k}" ${p.k===curPack?'checked':''}><span><b>${esc(p.n)}</b><small>${esc(p.d)}</small></span></label><button type="button" class="pki" data-pop="${p.k}" aria-label="Kas ir iekļauts: ${esc(p.n)}" aria-expanded="false">ⓘ</button><div class="pop" id="pop-${p.k}" role="dialog" hidden>${packNote(p)}</div></div>`).join('');
+function applyPack(k){ curPack=k; const p=PACKS.find(x=>x.k===k); g('works').hidden=k!=='own';
+  if(p.keys) WORKS.forEach((w,i)=>{g('w'+i).checked=p.keys.includes(w[0]);}); }
+document.querySelectorAll('input[name="pack"]').forEach(r=>r.addEventListener('change',()=>{applyPack(r.value);calc();}));
+const closePops=()=>document.querySelectorAll('.pop').forEach(x=>{x.hidden=true;});
+document.querySelectorAll('.pki').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();const pp=g('pop-'+b.dataset.pop), open=pp.hidden; closePops(); document.querySelectorAll('.pki').forEach(x=>x.setAttribute('aria-expanded','false')); pp.hidden=!open; b.setAttribute('aria-expanded',open);}));
+document.addEventListener('click',e=>{if(!e.target.closest('.pop'))closePops();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closePops();});
+applyPack(curPack);
 // ventilācijas veidi – izvēlas vienu
 const VENT_IDX=WORKS.map((w,i)=>['vent','ventm','ventr'].includes(w[0])?i:-1).filter(i=>i>=0);
 VENT_IDX.forEach(i=>g('w'+i).addEventListener('change',e=>{if(e.target.checked)VENT_IDX.forEach(j=>{if(j!==i)g('w'+j).checked=false;});}));
@@ -57,7 +77,7 @@ function grpAt(A){
 document.querySelectorAll('[data-cm]').forEach(b=>b.addEventListener('click',()=>{costMode=b.dataset.cm;document.querySelectorAll('[data-cm]').forEach(x=>x.setAttribute('aria-pressed',x===b));g('cm-works').hidden=costMode!=='works';g('cm-total').hidden=costMode!=='total';calc();}));
 document.querySelectorAll('[data-rm]').forEach(b=>b.addEventListener('click',()=>{rateMode=b.dataset.rm;document.querySelectorAll('[data-rm]').forEach(x=>x.setAttribute('aria-pressed',x===b));g('rm-eur').hidden=rateMode!=='eur';g('rm-fix').hidden=rateMode!=='fix';calc();}));
 document.querySelectorAll('[data-ln]').forEach(b=>b.addEventListener('click',()=>{lender=b.dataset.ln;const a=lender==='altum';document.querySelectorAll('[data-ln]').forEach(x=>x.setAttribute('aria-pressed',x===b));
-  g('ln-bank').hidden=a;g('ln-altum').hidden=!a;g('ln-hint-bank').hidden=a;g('ln-hint-altum').hidden=!a;g('sub-w').hidden=a;g('term-u').textContent=a?'gadi, līdz 20':'gadi, 10–30';
+  g('ln-bank').hidden=a;g('ln-altum').hidden=!a;g('ln-hint-bank').hidden=a;g('ln-hint-altum').hidden=!a;g('sub-w').hidden=a;g('term-u').textContent=a?'gadi, līdz 20':'gadi, 10–20';
   document.querySelector(`input[name="sub"][value="${a?'0':(g('fas').value==='koka'?'2.0':'1.6')}"]`).checked=true; if(a&&V('term')>20)g('term').value='20'; calc();}));
 g('city').addEventListener('change',e=>{const v=e.target.value;
   if(v==='avg'){g('tarif').value=fmt(TAR_AVG*VAT_HEAT,2); g('city-note').textContent=`Latvijas vidējais siltumenerģijas tarifs oktobrī: ${fmt(TAR_AVG,2)} €/MWh bez PVN (SPRK); ar 12 % PVN ${fmt(TAR_AVG*VAT_HEAT,2)} €/MWh. Tarifs maina tikai apkures ietaupījumu, ne aizdevuma maksājumu.`;}
@@ -176,9 +196,9 @@ function calc(){
   // finansējums: uzkrājums vispirms tehniskajai dokumentācijai
   const finance=hm=>{const bld=hm/(1+relSum), te=thd?0:bld*REL[0][2], teOut=altum?0:te; const fi=Math.min(Math.max(0,V('fund')),hm), fT=Math.min(fi,teOut), fL=fi-fT; return {tehn:te, tehnOut:teOut, fundTehn:fT, ownTehn:teOut-fT, fundLoan:fL, L:Math.max(0,hm-teOut-fL)};};
   const F=finance(house.med), L=F.L, La=L*share, fundLoan=F.fundLoan;
-  const termRaw=V('term')||20, years=Math.min(altum?20:30,Math.max(altum?1:10,Math.round(termRaw))), bmRaw=V('build'), bm=Math.min(36,Math.max(0,Math.round(bmRaw))), lin=g('atm').value==='lin';
+  const termRaw=V('term')||20, years=Math.min(20,Math.max(altum?1:10,Math.round(termRaw))), bmRaw=V('build'), bm=Math.min(36,Math.max(0,Math.round(bmRaw))), lin=g('atm').value==='lin';
   const clampMsg=[];
-  if(years!==termRaw) clampMsg.push(Math.round(termRaw)===years?`Termiņš noapaļots līdz ${fmt(years)} gadiem`:`Termiņš ${fmt(termRaw,termRaw%1?1:0)} g. ir ārpus pieļaujamā (${altum?'līdz 20':'10–30'} g.) – aprēķinā ${fmt(years)} gadi`);
+  if(years!==termRaw) clampMsg.push(Math.round(termRaw)===years?`Termiņš noapaļots līdz ${fmt(years)} gadiem`:`Termiņš ${fmt(termRaw,termRaw%1?1:0)} g. ir ārpus pieļaujamā (${altum?'līdz 20':'10–20'} g.) – aprēķinā ${fmt(years)} gadi`);
   if(bm!==bmRaw&&g('build').value.trim()!=='') clampMsg.push(`Būvdarbu ilgums ${bmRaw>36?'ierobežots līdz 36':'aprēķinā '+fmt(bm)} mēn.`);
   const gv=g('grace').value, grRaw=gv==='own'?V('graceOwn'):+gv, gr=Math.min(36,Math.max(0,Math.round(grRaw)));
   if(gr!==grRaw) clampMsg.push(`Labvēlības periods ${grRaw>36?'ierobežots līdz 36':'aprēķinā '+fmt(gr)} mēn.`);
@@ -203,7 +223,7 @@ function calc(){
   g('k-m2').textContent=`${fmt(Ts,2)} €/m²`;
   g('k-m2-r').textContent=`mēnesī ${hasSb?'vidēji 1. gadā pēc labvēlības perioda, ar valsts subsīdiju (izdevīgākais izmantošanas veids)':'1. gadā pēc būvdarbiem'} · uz 1 m² lietderīgās platības${lin?' · lineārajā atmaksā – 1. mēneša (lielākais) maksājums':''}`;
   g('k-apt').textContent=EM(aptPayS);
-  g('k-apt-r').textContent=`${fmt(Ts,2)} €/m² × ${dz%1?fmt(dz,1):fmt(dz)} m² · labvēlības periodā (${gr} mēn.) ${EM(aM(Hb))} – tikai procenti`;
+  g('k-apt-r').textContent='';
   const okC=Ts*tot>=Hs-1e-6;
   g('k-ctrl').innerHTML=`<span>Kontrole: ${fmt(Ts,2)} €/m² × ${fmt(tot)} m² = <b>${EM(Ts*tot)}</b> ${okC?'≥':'<'} ēkas maksājums ${EM(Hs)}</span><span class="pill ${okC?'ok':'w'}">${okC?'✓ sedz':'nesedz'}</span>`;
   g('k-note').innerHTML=`${noMarza&&L>0?'<span class="pill w">Bankas nemainīgā likmes daļa nav ievadīta – maksājums būs lielāks</span> ':''}${years*12<gr+12?`<span class="pill w">Termiņš ir īsāks par labvēlības periodu + 1 gadu – aprēķinā termiņš pagarināts līdz ${fmt(l0.n/12,1)} gadiem</span> `:''}${clampMsg.map(t=>`<span class="pill w">${t}</span> `).join('')}${ownMode&&V('own')>0&&V('own')/tot<50?`<span class="pill w">Ievadītā izmaksu summa ir tikai ${fmt(V('own')/tot,1)} €/m² – pārbaudiet, vai skaitlis ievadīts pareizi (tūkstošus atdaliet ar atstarpi, piemēram, 1 500 000)</span> `:''}${!ownMode&&!anyWork?'Nav izvēlēts neviens darbs – atzīmējiet vismaz vienu darbu sadaļā „Kādi darbi plānoti?”.':L<=0?'Aizdevums nav nepieciešams – uzkrājums sedz visas izmaksas.':altum&&!(subPP>0)?'':`Pirmos mēnešus maksā pilno summu; ${subPP>0?'valsts subsīdija maksājumu samazina pakāpeniski – skat. sadaļu „Subsīdija”.':'subsīdija nav izvēlēta.'}`}`;
@@ -212,9 +232,9 @@ function calc(){
   // 1) aprēķins bez subsīdijas
   g('share-l').textContent=`Jūsu daļa = ${dz%1?fmt(dz,1):fmt(dz)}/${fmt(tot)}`;
   g('share-note').textContent='';
-  const tr=(l,h,a,cl='')=>`<tr class="${cl}"><td>${l}</td><td class="n">${h}</td><td class="n">${a}</td></tr>`;
+  const tr=(l,h,a,cl='')=>`<tr class="${cl}"><td>${l}</td><td class="n">${a}</td><td class="n">${h}</td></tr>`;
   const intNoSub=l0.int;
-  g('t-main').innerHTML=`<tr><th></th><th>Visa ēka</th><th>Jūsu dzīvoklis</th></tr>`+
+  g('t-main').innerHTML=`<tr><th></th><th>Jūsu dzīvoklis</th><th>Visa ēka</th></tr>`+
     tr('Atjaunošanas izmaksas',E(house.med),E(apt.med))+
     (thd?'':altum?tr('tajā skaitā tehniskā dokumentācija<small>iekļauta ALTUM aizdevumā</small>',E(F.tehn),E(F.tehn*share)):tr('Tehniskā dokumentācija – pirms projekta<small>nav attiecināma; no uzkrājuma vai pašu līdzekļiem</small>','−'+E(F.tehn),'−'+E(F.tehn*share)))+
     (fundLoan>0?tr('Uzkrājums aizdevuma samazināšanai','−'+E(fundLoan),'−'+E(fundLoan*share)):'')+
@@ -246,10 +266,6 @@ function calc(){
     card('A – pamatsummas dzēšana',lp,true,paidP<=paidI,`Subsīdija ik pēc 6 mēnešiem samazina aizdevuma atlikumu; maksājumu pārrēķina, un turpmāk ir mazāki procenti. Kopā parasti izdevīgāk.`)+
     card('B – procentu samaksa',li,false,paidI<paidP,`Subsīdija sedz daļu procentu. Īpašnieki maksā pilno maksājumu; subsīdija to samazina pēc katras izmaksas.`)
     :`<p class="hint">${altum?'ALTUM remonta aizdevumam valsts procentu subsīdiju nepiemēro.':'Subsīdija nav izvēlēta.'} Procenti ${fmt(years)} gados – ${E(l0.int*share)} Jūsu dzīvoklim.</p>`;
-  if(subPP>0){
-    const d=(paidI-paidP)*share;
-    g('subcmp').insertAdjacentHTML('beforeend',`<p class="hint" style="grid-column:1/-1;margin:0">Pamatsummas dzēšana ir ${d>=0?`par ${E(d)} izdevīgāka`:`par ${E(-d)} dārgāka`} nekā procentu samaksa. Subsīdija ${fmt(subPP,1)} pp${!altum&&kSub<1?` (${fmt(kSub*100)} % platības)`:''}; pirmā izmaksa ${firstOut}. mēnesī no aizdevuma izsniegšanas${bm>0?` – par būvdarbu periodu, pieņemot aptuveni ${LAG} mēnešus pēc būvdarbu pabeigšanas ēkas nodošanai (Jūsu daļa aptuveni ${E(li.subBuild*share)})`:''}, tālāk ik pēc 6 mēnešiem.</p>`);
-  }
   // maksājumi pa gadiem
   const yl=[...new Set([1,2,3,5,10,15,20,25,30].filter(y=>y<=Math.ceil((nM-gr)/12)))];
   const hasS=subPP>0;
@@ -297,22 +313,20 @@ function calc(){
     ck('tbd','Izmaksas pēc 13.11.2026.','Izmaksas, kas radušās pirms noteikumu spēkā stāšanās, nav attiecināmas (9. p.). Fosilā kurināmā iekārtas nav attiecināmas (22.3. p.).')+
     ck('tbd','Atbalsts pieejams, kamēr ir finansējums','ALTUM pieņem lēmumus, kamēr programmai pieejams finansējums (30. p.).')
   );
-  // izmaksu sadalījums
+  // izmaksu sadalījums (vienkāršots)
   g('spend-c').hidden=!ownMode&&!anyWork;
-  { const Tm=house.med/tot, b1=Tm/(1+relSum); const rows=[];
+  { const Tm=house.med/tot, b1=Tm/(1+relSum), rows=[];
     if(!ownMode){ const tw=sh('buvl')+sh('citi')+WORKS.reduce((a,w,i)=>a+(sel[i]?sh(w[0]):0),0);
-      WORKS.forEach((w,i)=>{if(sel[i])rows.push([w[1]+(w[0]==='cokols'?'<small>tāmēs dažkārt ietver arī lieveņa darbus</small>':''),b1*sh(w[0])/tw,'']);});
-      rows.sort((a,b)=>b[1]-a[1]);
-      rows.push(['Būvlaukuma iekārtošana un sagatavošana',b1*sh('buvl')/tw,'']);
-      rows.push(['Citi būvdarbi',b1*sh('citi')/tw,'']); }
-    rows.push([ownMode?'Būvdarbi ar būvlaukuma iekārtošanu':'Būvdarbi kopā',b1,'tot']);
-    rows.push(thd?['Tehniskā dokumentācija (būvprojekts, energoaudits)<small>jau izstrādāta – izmaksās nav iekļauta</small>',0,'']:[altum?'Tehniskā dokumentācija<small>iekļauta aizdevumā</small>':'Tehniskā dokumentācija (būvprojekts, energoaudits)<small>nav attiecināma (MK Nr. 678, 21. p.) – sedz no pašu līdzekļiem</small>',b1*REL[0][2],'']);
-    rows.push(['Būvuzraudzība un autoruzraudzība',b1*REL[1][2],'']);
-    rows.push([altum?'Projekta vadība':'Projekta vadība<small>ne vairāk kā 3 % no attiecināmajām izmaksām (22.1. p.)</small>',b1*REL[2][2],'']);
-    rows.push(['Saistītās izmaksas kopā',b1*relSum,'tot']);
+      const part=ks=>WORKS.reduce((a,w,i)=>a+(sel[i]&&ks.includes(w[0])?b1*sh(w[0])/tw:0),0);
+      [['Siltināšana: fasāde, jumts, logi un durvis',['fasade','cokols','jumts','beni','pagrabs','logi','logik','durvis']],
+       ['Inženiersistēmas: apkure, ūdens, elektrība, ventilācija',['vent','ventm','ventr','apkure','apks','uk','elektro','zibens']],
+       ['Kāpņu telpas, balkoni, lifts',['kapnu','balkoni','lodz','lifts']]].forEach(([n,ks])=>{const v=part(ks); if(v>0)rows.push([n,v,'']);});
+      rows.push(['Būvlaukums un citi darbi',b1*(sh('buvl')+sh('citi'))/tw,'']); }
+    rows.push([ownMode?'Būvdarbi':'Būvdarbi kopā',b1,'tot']);
+    rows.push([thd?'Uzraudzība un projekta vadība':'Projektēšana, uzraudzība un projekta vadība',b1*relSum,'']);
     rows.push(['Pavisam kopā',Tm,'tot']);
-    g('t-cost').innerHTML=`<tr><th>Pozīcija</th><th>€ uz 1 m²</th><th>Jūsu dzīvoklim</th><th>Visai ēkai</th></tr>`+rows.map(([n,v,cl])=>`<tr class="${cl}"><td>${n}</td><td class="n">${fmt(v,v<10?1:0)} €</td><td class="n">${E(v*dz)}</td><td class="n">${E(v*tot)}</td></tr>`).join('');
-    g('cost-note').textContent=`Uz 1 m² lietderīgās platības (ēkas kopējā lietderīgā platība ${fmt(tot)} m²). ${ownMode?'':altum?'Sadalījums pa darbiem ir aptuvens – pēc pilnas atjaunošanas tāmēm; remonta projektos tas var atšķirties. ':(SHC===SH_APM?'Sadalījums pa darbiem – pēc to īpatsvara 17 būvdarbu tāmēs ēkām ar apmesto fasādi. ':'Sadalījums pa darbiem – pēc to īpatsvara 24 būvdarbu tāmēs. ')}Saistīto izmaksu daļas ir pieņēmums: tehniskā dokumentācija 4 %${thd?' (šeit nav iekļauta)':''}, būvuzraudzība un autoruzraudzība 2 %, projekta vadība 2 % no būvdarbiem.`; }
+    g('t-cost').innerHTML=`<tr><th>Pozīcija</th><th>Jūsu dzīvoklim</th><th>Visai ēkai</th></tr>`+rows.map(([n,v,cl])=>`<tr class="${cl}"><td>${n}</td><td class="n">${E(v*dz)}</td><td class="n">${E(v*tot)}</td></tr>`).join('');
+    g('cost-note').textContent=`Aptuveni, ar PVN. Sadalījums pa darbiem ir indikatīvs.`; }
   // piemērs
   g('ex').innerHTML=`<span>Dzīvokļa platība</span><span>${dz%1?fmt(dz,1):fmt(dz)} m²</span><span>Ēkas kopējā lietderīgā platība${totEst?' (= dzīvokļu kopējā platība)':''}</span><span>${fmt(tot)} m²</span>
     <span>Jūsu daļa</span><span>${dz%1?fmt(dz,1):fmt(dz)}/${fmt(tot)}</span>
@@ -365,7 +379,7 @@ g('sched-copy').addEventListener('click',()=>{
 });
 function variantParts(sel,ownMode,fasK,pp,rate,years,altum,lin,gr){
   const fas={apm:'apmestā fasāde',vent:'ventilējamā fasāde',koka:'koka karkasa paneļi'}[fasK]||'fasādes veids nav norādīts';
-  return [ownMode?'Zināma izmaksu summa':`${sel.filter(Boolean).length} darbi${sel[0]&&!altum?' · '+fas:''}`,
+  return [ownMode?'Zināma izmaksu summa':`${curPack!=='own'?PACKS.find(x=>x.k===curPack).n:sel.filter(Boolean).length+' darbi'}${sel[0]&&!altum?' · '+fas:''}`,
     `${altum?'ALTUM remonta aizdevums':'banka'} · ${fmt(rate,2)} % · ${years} gadi · ${lin?'lineārais':'anuitāte'} · labvēlības periods ${gr} mēn.`,
     altum?'':(pp?`subsīdija ${fmt(pp,1)} pp`:'bez subsīdijas')].filter(Boolean);
 }

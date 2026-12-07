@@ -44,7 +44,8 @@
         <option value="vent">Ventilējamā fasāde – apdare ar paneļiem</option>
         <option value="koka">Rūpnieciski ražoti koka karkasa paneļi</option>
       </select></label>
-      <div class="works" id="works"></div>
+      <div class="pk" id="pk" role="radiogroup" aria-label="Darbu apjoms"></div>
+      <div class="works" id="works" hidden></div>
       <p class="hint" style="margin-top:8px;color:var(--bad);font-weight:600">Izmaksas ir indikatīvas, un aprēķinam ir informatīvs raksturs. Precīzas ēkas atjaunošanas izmaksas būs zināmas pēc ēkas tehniskās apsekošanas un būvdarbu iepirkuma (cenu aptaujas) rezultātiem.</p>
       <p class="hint" id="works-hint" style="margin-top:8px">Darbu saraksts atbilst energosertifikāta pielikumā un tehniskās apsekošanas aktā norādītajiem pasākumiem. Ja nezināt, atstājiet atzīmēto – tas ir parasts pilnas atjaunošanas komplekts.</p>
     </div>
@@ -70,34 +71,33 @@
     <div id="ln-bank">
     <span class="seg" role="group" aria-label="Procentu likmes veids"><button type="button" data-rm="eur" aria-pressed="true">Nemainīgā likmes daļa + EURIBOR</button><button type="button" data-rm="fix" aria-pressed="false">Fiksēta likme</button></span>
     <div class="row2" id="rm-eur">
-      <label class="f"><span>Bankas nemainīgā likmes daļa <span class="u">% gadā</span></span><input type="text" inputmode="decimal" id="marza" value="0"></label>
+      <label class="f"><span>Bankas nemainīgā likmes daļa <span class="u">% gadā</span></span><input type="text" inputmode="decimal" id="marza" value="2"></label>
       <label class="f"><span>EURIBOR</span><select id="eur"></select></label>
     </div>
     <div class="row2" id="rm-fix" hidden>
       <label class="f"><span>Fiksētā procentu likme <span class="u">% gadā</span></span><input type="text" inputmode="decimal" id="fixr" value="5,5"></label>
     </div>
     </div>
-    <div class="row2">
-      <label class="f"><span>Atmaksas termiņš <span class="u" id="term-u">gadi, 10–30</span></span><input type="text" inputmode="numeric" id="term" value="20"></label>
-      <label class="f"><span>Atmaksas veids</span><select id="atm"><option value="anu">Anuitāte – vienādi maksājumi</option><option value="lin">Lineārais – sākumā lielāki</option></select></label>
-      <label class="f"><span>Būvdarbu ilgums <span class="u">mēneši</span></span><input type="text" inputmode="numeric" id="build" value="12"></label>
-      <label class="f"><span>Labvēlības periods <span class="u">mēneši</span></span><select id="grace"><option value="12">12 mēneši</option><option value="18">18 mēneši</option><option value="own">Savs</option></select></label>
-      <label class="f" id="graceOwn-w" hidden><span>Labvēlības periods – savs <span class="u">mēneši</span></span><input type="text" inputmode="numeric" id="graceOwn" value="15"></label>
-    </div>
-    <p class="hint" id="grace-altum" style="margin-top:-4px" hidden>Labvēlības periodā maksā tikai procentus. Remonta darbi var ilgt krietni īsāk – atkarībā no darbu apjoma; ne visi darbi ir jānodod ekspluatācijā. Ja darbus pabeidz ātrāk par līgumā paredzēto termiņu, līguma grozījumi nav vajadzīgi. Procentus būvdarbu laikā kalkulators rēķina konservatīvi – no pilnās aizdevuma summas.</p>
-    <div class="row2">
-      <label class="f full"><span>Citas mēneša izmaksas <span class="u">€ mēnesī visai ēkai</span></span><input type="text" inputmode="decimal" id="fee" value="5"></label>
-    </div>
-    <p class="hint" id="fee-bank" style="margin-top:-4px">Aizdevuma apkalpošanas maksa – ALTUM 5 € mēnesī, bankās dažāda (piemēram, 2 konti – 10 €). Ja būs, pieskaitiet arī apdrošināšanas un garantijas maksu. Valsts subsīdiju par komisijas maksām nemaksā (MK Nr. 678, 38. p.).</p>
-    <p class="hint" id="fee-altum" style="margin-top:-4px" hidden>Aizdevuma apkalpošanas maksa – ALTUM 5 € mēnesī. Konts kredītiestādē un garantija nav vajadzīgi. Apdrošināšanas polisi prasa tikai tad, ja aizdevums ir no 50 000 € – koplietošanas telpu apdrošināšanai; ja būs, pieskaitiet tās maksu. Pārējās ar būvdarbiem saistītās polises nodrošina būvuzņēmējs.</p>
     <p class="hint" id="marza-w" hidden><span class="pill w">Ievadiet bankas nemainīgo likmes daļu pēc bankas piedāvājuma – tagad aprēķinā ir tikai EURIBOR</span></p>
     <div class="rate"><span id="rate-l">Kopējā procentu likme = nemainīgā likmes daļa + EURIBOR</span><b id="rate-v">–</b></div>
     <p class="hint" id="ln-hint-bank">Bankas nemainīgā likmes daļa – ievadiet pēc bankas piedāvājuma; bankām tā atšķiras un var mainīties. Lai saņemtu ALTUM garantiju, likmei vai tās nemainīgajai likmes daļai jābūt fiksētai vismaz 10 gadus, termiņam – vismaz 10 gadi.</p>
     <p class="hint" id="ln-hint-altum" hidden>ALTUM daudzdzīvokļu ēku remonta aizdevums (MK noteikumi Nr. 481) – ja banka aizdevumu atsaka. Likme = 1,75 % + Valsts kases aizdevuma mainīgā likme 7 gadu aizdevumam (nosaka piešķiršanas brīdī) + 6 mēnešu EURIBOR. Termiņš līdz 20 gadiem, aizdevums no 10 000 € vienai ēkai, līdz 100 % no izmaksām, noformēšana bez maksas, pirmstermiņa atmaksa bez maksas. Aizdevumā var iekļaut arī tehnisko dokumentāciju. <a href="https://www.altum.lv/pakalpojumi/iedzivotajiem/daudzdzivoklu-maju-remonta-aizdevums/" target="_blank" rel="noopener">Nosacījumi altum.lv</a></p>
 
+    <div class="row2">
+      <label class="f"><span>Atmaksas termiņš <span class="u" id="term-u">gadi, 10–20</span></span><input type="text" inputmode="numeric" id="term" value="20"></label>
+      <label class="f"><span>Atmaksas veids</span><select id="atm"><option value="anu">Anuitāte – vienādi maksājumi</option><option value="lin">Lineārais – sākumā lielāki</option></select></label>
+      <label class="f" hidden><span>Būvdarbu ilgums <span class="u">mēneši</span></span><input type="text" inputmode="numeric" id="build" value="12"></label>
+    </div>
+    <p class="hint" id="atm-h" style="margin-top:-4px"><b>Anuitāte</b> – katru mēnesi jāmaksā vienāda summa. <b>Lineārais</b> – sākumā maksājums ir lielāks, un tas katru mēnesi nedaudz samazinās.</p>
+    <p class="hint" id="grace-altum" style="margin-top:-4px" hidden>Labvēlības periodā maksā tikai procentus. Remonta darbi var ilgt krietni īsāk – atkarībā no darbu apjoma; ne visi darbi ir jānodod ekspluatācijā. Ja darbus pabeidz ātrāk par līgumā paredzēto termiņu, līguma grozījumi nav vajadzīgi. Procentus būvdarbu laikā kalkulators rēķina konservatīvi – no pilnās aizdevuma summas.</p>
+    <div class="row2">
+      <label class="f full" hidden><span>Citas mēneša izmaksas <span class="u">€ mēnesī visai ēkai</span></span><input type="text" inputmode="decimal" id="fee" value="0"></label>
+    </div>
+    <p class="hint" id="fee-bank" style="margin-top:-4px">Aizdevuma apkalpošanas maksa – ALTUM 5 € mēnesī, bankās dažāda (piemēram, 2 konti – 10 €). Ja būs, pieskaitiet arī apdrošināšanas un garantijas maksu. Valsts subsīdiju par komisijas maksām nemaksā (MK Nr. 678, 38. p.).</p>
+    <p class="hint" id="fee-altum" style="margin-top:-4px" hidden>Aizdevuma apkalpošanas maksa – ALTUM 5 € mēnesī. Konts kredītiestādē un garantija nav vajadzīgi. Apdrošināšanas polisi prasa tikai tad, ja aizdevums ir no 50 000 € – koplietošanas telpu apdrošināšanai; ja būs, pieskaitiet tās maksu. Pārējās ar būvdarbiem saistītās polises nodrošina būvuzņēmējs.</p>
+
     <div id="sub-w">
     <span class="hint" style="font-weight:600;color:var(--ink)">Valsts procentu subsīdija</span>
-    <p class="hint">Atbalsta nosacījumi saskaņā ar MK noteikumiem Nr. 678 (10.11.2026.). Vairāk informācijas ALTUM vietnē: <a href="https://www.altum.lv/pakalpojumi/iedzivotajiem/daudzdzivoklu-maju-energoefektivitate-atbalsts-procentu-likmes-subsidijas-veida-2026-2030/" target="_blank" rel="noopener">Atbalsts procentu likmes subsīdijas veidā (2026–2030)</a> un <a href="https://www.altum.lv/pakalpojumi/iedzivotajiem/daudzdzivoklu-maju-remonta-aizdevums/" target="_blank" rel="noopener">Daudzdzīvokļu māju remonta aizdevums</a>.</p>
     <div class="opts" role="radiogroup" aria-label="Valsts procentu subsīdija">
       <label class="op"><input type="radio" name="sub" value="1.6" checked><div><b>1,6 procentpunkti – vispārēja atjaunošana</b><span>Ja primārās enerģijas ietaupījums ir vismaz 30 %</span></div></label>
       <label class="op"><input type="radio" name="sub" value="1.8"><div><b>1,8 procentpunkti – kvartāls vai Latgale</b><span>Vismaz 3 blakus esošas ēkas kvartālā vai ēka Latgales plānošanas reģionā</span></div></label>
@@ -105,7 +105,6 @@
       <label class="op"><input type="radio" name="sub" value="0"><div><b>Bez subsīdijas</b></div></label>
       <p class="hint" id="sub-auto" hidden role="status"></p>
     </div>
-    <p class="hint">Subsīdiju piešķir uz aizdevuma atmaksas periodu, bet ne ilgāk kā 20 gadus; ja ēka atbilst vairākiem nosacījumiem, piemēro lielāko likmi. ALTUM to izmaksā bankai: par būvdarbu periodu – vienreiz pēc būvdarbu pabeigšanas, tālāk ik pēc 6 mēnešiem (MK Nr. 678, 32.–37. p.). Rezultātos redzami abi izmantošanas veidi – pamatsummas dzēšana un procentu samaksa. ALTUM garantija sedz līdz 80 % no aizdevuma.</p>
     </div>
   </section>
 
@@ -137,6 +136,8 @@
         <label class="f full"><span>Telpu platība, kuru īpašnieki atbalstu neprasa <span class="u">m²</span></span><input type="text" inputmode="decimal" id="optout" placeholder="0"></label>
         <label class="f"><span>Cits procentu atbalsts <span class="u">procentpunkti (pp)</span></span><input type="text" inputmode="decimal" id="extra" placeholder="0"></label>
         <label class="f"><span>Cenu pieaugums līdz būvdarbiem <span class="u">%</span></span><input type="text" inputmode="decimal" id="idx" placeholder="0"></label>
+        <label class="f"><span>Labvēlības periods <span class="u">mēneši</span></span><select id="grace"><option value="12">12 mēneši</option><option value="18">18 mēneši</option><option value="own">Savs</option></select></label>
+        <label class="f" id="graceOwn-w" hidden><span>Labvēlības periods – savs <span class="u">mēneši</span></span><input type="text" inputmode="numeric" id="graceOwn" value="15"></label>
       </div>
       <p class="hint" style="margin-top:6px">Uzkrājumu vispirms izmanto tehniskajai dokumentācijai (tā nav attiecināma uz atbalstu), atlikumu – aizdevuma samazināšanai. Telpas bez atbalsta – piemēram, nedzīvojamās telpas, kuru īpašnieks veic saimniecisko darbību un izvēlas segt savu daļu bez valsts atbalsta (MK Nr. 678, 59. p.); subsīdija tiek proporcionāli samazināta. Cits procentu atbalsts – ja pašvaldība vai siltumapgādes uzņēmums sedz daļu procentu.</p>
     </details>
@@ -204,7 +205,7 @@
     </section>
 
     <details class="card sched" id="sched-c">
-      <summary><h2 style="margin:0">Bankām: pilns aizdevuma atmaksas grafiks <small>pa mēnešiem</small></h2></summary>
+      <summary><h2 style="margin:0">Pilns aizdevuma atmaksas grafiks</h2></summary>
       <div class="schedbar">
         <span class="seg" role="group" aria-label="Kam"><button type="button" data-sw="house" aria-pressed="true">Visa ēka</button><button type="button" data-sw="apt" aria-pressed="false">Jūsu dzīvoklis</button></span>
         <span class="seg" role="group" aria-label="Variants" id="sv-seg"><button type="button" data-sv="0" aria-pressed="false">Bez subsīdijas</button><button type="button" data-sv="A" aria-pressed="true">A – pamatsummas dzēšana</button><button type="button" data-sv="B" aria-pressed="false">B – procentu samaksa</button></span>
@@ -214,7 +215,7 @@
       <div class="tbl schedwrap"><table id="t-sched"></table></div>
     </details>
 
-    <section class="card">
+    <section class="card" style="display:none">
       <h2 id="check-h">Vai ēka var pretendēt uz atbalstu? <small>MK noteikumi Nr. 678</small></h2>
       <ul class="check" id="check"></ul>
     </section>
