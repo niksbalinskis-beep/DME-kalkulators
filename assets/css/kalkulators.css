@@ -235,3 +235,8 @@ header.top .sub{color:var(--muted);max-width:760px;font-size:.95rem}
 .stp{background:var(--accent);color:#fff}
 /* kontroles rinda nav vajadzīga iedzīvotājiem */
 #k-ctrl{display:none!important}
+
+/* izmaksu diapazoni vienā rindā */
+#c-apt,#c-house{white-space:nowrap;font-size:clamp(16px,1.75vw,24px)}
+#c-apt{width:max-content}
+@media (min-width:621px){#c-apt,#c-house{letter-spacing:-.01em}}

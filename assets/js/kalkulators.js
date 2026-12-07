@@ -150,7 +150,7 @@ function calc(){
   // izmaksas
   const kt=x=>String(Math.round(x/1000)*1000).replace(/\B(?=(\d{3})+(?!\d))/g,'\u00a0'), kr=(a,b)=>`${kt(a)} – ${kt(b)} €`; // diapazons ar pilniem cipariem, noapaļots līdz tūkstošiem
   g('c-apt').textContent=ownMode?E(apt.med):kr(apt.lo,apt.hi);
-  g('c-apt-r').textContent=ownMode?`${fmt(share*100,2)} % no ${E(house.med)}`:'';
+  g('c-apt-r').textContent=ownMode?`${dz%1?fmt(dz,1):fmt(dz)}/${fmt(tot)} no ${E(house.med)}`:'';
   g('c-house').textContent=ownMode?E(house.med):kr(house.lo,house.hi);
   g('c-house-r').textContent=ownMode?`pēc Jūsu ievadītās summas${resPct>0?` + finanšu rezerve ${fmt(resPct*100,1)} %`:''}`:'';
   g('c-m2').textContent=`${fmt(house.med/tot)} €/m²`;
@@ -186,6 +186,9 @@ function calc(){
   const kSub=Math.max(0,1-Math.min(Math.max(0,V('optout')),tot)/tot)*(altum&&L>0?Math.max(0,L-F.tehn)/L:1); // subsīdija tikai attiecināmajai daļai
   const l0=loan(L,rate,years,gr,bm,0,1,'interest',lin), li=loan(L,rate,years,gr,bm,subPP,kSub,'interest',lin), lp=loan(L,rate,years,gr,bm,subPP,kSub,'principal',lin);
   const fee=L>0?Math.max(0,V('fee')):0, nM=l0.n, feeT=fee*nM;
+  // galvenais rādītājs ar valsts subsīdiju (izdevīgākais izmantošanas veids): vidējais maksājums 1. gadā pēc labvēlības perioda
+  const hasSb=subPP>0, useP=(lp.pay+feeT)<=(li.pay-li.sub+feeT), sNet=hasSb&&!useP;
+  const Hs=hasSb?yAvg(hasSb&&useP?lp:li,gr,gr+12,sNet)+fee:l0.pays[gr]+fee, Ts=up(Hs/tot), aptPayS=Ts*dz;
   // galvenais rādītājs: ēkas maksājums 1. mēnesī pēc labvēlības perioda, pirms subsīdijas
   const H=l0.pays[gr]+fee, T=up(H/tot), aptPay=T*dz, Hb=l0.pays[0]+fee;
   const aM=Vh=>up(Vh/tot)*dz; // dzīvokļa mēneša summa pēc tarifa €/m², noapaļota uz augšu
@@ -197,18 +200,18 @@ function calc(){
   const heatA=cons*(dz/AREA_K)*tar/1000, saveY=saveK*(dz/AREA_K)*tar/1000, showHeat=heatOn&&tar>0;
   const lowSav=!ownMode&&!cert&&savPct<.30, lowCert=!!cert&&cert.pct<.30;
   // galvenais bloks
-  g('k-m2').textContent=`${fmt(T,2)} €/m²`;
-  g('k-m2-r').textContent=`mēnesī 1. gadā pēc būvdarbiem${altum?'':', pirms subsīdijas'} · uz 1 m² lietderīgās platības${lin?' · lineārajā atmaksā – 1. mēneša (lielākais) maksājums':''}`;
-  g('k-apt').textContent=EM(aptPay);
-  g('k-apt-r').textContent=`${fmt(T,2)} €/m² × ${dz%1?fmt(dz,1):fmt(dz)} m² · labvēlības periodā (${gr} mēn.) ${EM(aM(Hb))} – tikai procenti`;
-  const okC=T*tot>=H-1e-6;
-  g('k-ctrl').innerHTML=`<span>Kontrole: ${fmt(T,2)} €/m² × ${fmt(tot)} m² = <b>${EM(T*tot)}</b> ${okC?'≥':'<'} ēkas maksājums ${EM(H)}</span><span class="pill ${okC?'ok':'w'}">${okC?'✓ sedz':'nesedz'}</span>`;
+  g('k-m2').textContent=`${fmt(Ts,2)} €/m²`;
+  g('k-m2-r').textContent=`mēnesī ${hasSb?'vidēji 1. gadā pēc labvēlības perioda, ar valsts subsīdiju (izdevīgākais izmantošanas veids)':'1. gadā pēc būvdarbiem'} · uz 1 m² lietderīgās platības${lin?' · lineārajā atmaksā – 1. mēneša (lielākais) maksājums':''}`;
+  g('k-apt').textContent=EM(aptPayS);
+  g('k-apt-r').textContent=`${fmt(Ts,2)} €/m² × ${dz%1?fmt(dz,1):fmt(dz)} m² · labvēlības periodā (${gr} mēn.) ${EM(aM(Hb))} – tikai procenti`;
+  const okC=Ts*tot>=Hs-1e-6;
+  g('k-ctrl').innerHTML=`<span>Kontrole: ${fmt(Ts,2)} €/m² × ${fmt(tot)} m² = <b>${EM(Ts*tot)}</b> ${okC?'≥':'<'} ēkas maksājums ${EM(Hs)}</span><span class="pill ${okC?'ok':'w'}">${okC?'✓ sedz':'nesedz'}</span>`;
   g('k-note').innerHTML=`${noMarza&&L>0?'<span class="pill w">Bankas nemainīgā likmes daļa nav ievadīta – maksājums būs lielāks</span> ':''}${years*12<gr+12?`<span class="pill w">Termiņš ir īsāks par labvēlības periodu + 1 gadu – aprēķinā termiņš pagarināts līdz ${fmt(l0.n/12,1)} gadiem</span> `:''}${clampMsg.map(t=>`<span class="pill w">${t}</span> `).join('')}${ownMode&&V('own')>0&&V('own')/tot<50?`<span class="pill w">Ievadītā izmaksu summa ir tikai ${fmt(V('own')/tot,1)} €/m² – pārbaudiet, vai skaitlis ievadīts pareizi (tūkstošus atdaliet ar atstarpi, piemēram, 1 500 000)</span> `:''}${!ownMode&&!anyWork?'Nav izvēlēts neviens darbs – atzīmējiet vismaz vienu darbu sadaļā „Kādi darbi plānoti?”.':L<=0?'Aizdevums nav nepieciešams – uzkrājums sedz visas izmaksas.':altum&&!(subPP>0)?'':`Pirmos mēnešus maksā pilno summu; ${subPP>0?'valsts subsīdija maksājumu samazina pakāpeniski – skat. sadaļu „Subsīdija”.':'subsīdija nav izvēlēta.'}`}`;
   g('k-heat').innerHTML=showHeat?`Apkures ietaupījums – atsevišķi un indikatīvi: aptuveni ${E(saveY)} gadā Jūsu dzīvoklim (skat. „Ieguvumi”).`:'';
-  g('mb-c').textContent=`${fmt(T,2)} €/m²`; g('mb-p').textContent=EM(aptPay);
+  g('mb-c').textContent=`${fmt(Ts,2)} €/m²`; g('mb-p').textContent=EM(aptPayS);
   // 1) aprēķins bez subsīdijas
-  g('share-l').textContent=`Jūsu daļa = ${dz%1?fmt(dz,1):fmt(dz)} ÷ ${fmt(tot)} m² = ${fmt(share*100,2)} %`;
-  g('share-note').textContent=`Jūsu daļa (${fmt(share*100,2)} %) ir daļa no visa projekta izmaksām un aizdevuma – tik lielu daļu sedz Jūsu dzīvoklis. Mēneša summas dzīvoklim = tarifs €/m² (noapaļots uz augšu) × dzīvokļa platība. Rādīts 5 % lielāks maksājums ar rezervi likmes un citu izmaksu izmaiņām (kā ALTUM aprēķinos): ${EM(aptPay*1.05)}.`;
+  g('share-l').textContent=`Jūsu daļa = ${dz%1?fmt(dz,1):fmt(dz)}/${fmt(tot)}`;
+  g('share-note').textContent='';
   const tr=(l,h,a,cl='')=>`<tr class="${cl}"><td>${l}</td><td class="n">${h}</td><td class="n">${a}</td></tr>`;
   const intNoSub=l0.int;
   g('t-main').innerHTML=`<tr><th></th><th>Visa ēka</th><th>Jūsu dzīvoklis</th></tr>`+
@@ -219,8 +222,7 @@ function calc(){
     (gr>0?tr(`Labvēlības periodā (${gr} mēn.) – tikai procenti${fee>0?' un citas izmaksas':''}`,EM0(Hb),EM(aM(Hb))):'')+
     tr(`Aizdevuma maksājums pēc labvēlības perioda${lin?' (1. mēnesis)':''}`,EM0(l0.pays[gr]),EM(l0.pays[gr]*share))+
     (fee>0?tr('Citas mēneša izmaksas',EM(fee),EM(fee*share)):'')+
-    tr('Noapaļojums uz augšu līdz pilnam centam par 1 m²',EM(T*tot-H),EM(aptPay-H*share))+
-    tr(`Kopā mēnesī 1. gadā pēc būvdarbiem<small>${fmt(T,2)} €/m² × platība</small>`,EM(T*tot),EM(aptPay),'tot')+
+    tr('Kopā mēnesī 1. gadā pēc būvdarbiem',EM(H),EM(H*share),'tot')+
     tr(`Procenti ${fmt(years)} gados`,E(intNoSub),E(intNoSub*share))+
     tr(`Kopā samaksās<small>pamatsumma + procenti${fee>0?' + citas izmaksas':''}</small>`,E(l0.pay+feeT),E((l0.pay+feeT)*share),'tot');
   // 2) subsīdija
@@ -313,17 +315,17 @@ function calc(){
     g('cost-note').textContent=`Uz 1 m² lietderīgās platības (ēkas kopējā lietderīgā platība ${fmt(tot)} m²). ${ownMode?'':altum?'Sadalījums pa darbiem ir aptuvens – pēc pilnas atjaunošanas tāmēm; remonta projektos tas var atšķirties. ':(SHC===SH_APM?'Sadalījums pa darbiem – pēc to īpatsvara 17 būvdarbu tāmēs ēkām ar apmesto fasādi. ':'Sadalījums pa darbiem – pēc to īpatsvara 24 būvdarbu tāmēs. ')}Saistīto izmaksu daļas ir pieņēmums: tehniskā dokumentācija 4 %${thd?' (šeit nav iekļauta)':''}, būvuzraudzība un autoruzraudzība 2 %, projekta vadība 2 % no būvdarbiem.`; }
   // piemērs
   g('ex').innerHTML=`<span>Dzīvokļa platība</span><span>${dz%1?fmt(dz,1):fmt(dz)} m²</span><span>Ēkas kopējā lietderīgā platība${totEst?' (= dzīvokļu kopējā platība)':''}</span><span>${fmt(tot)} m²</span>
-    <span>Jūsu daļa = ${dz%1?fmt(dz,1):fmt(dz)} ÷ ${fmt(tot)}</span><span>${fmt(share*100,2)} %</span>
+    <span>Jūsu daļa</span><span>${dz%1?fmt(dz,1):fmt(dz)}/${fmt(tot)}</span>
     <span>Visas ēkas izmaksas${ownMode?'':` = ${fmt(m2.med)} €/m² × ${fmt(tot)} m²`}</span><span>${E(house.med)}</span>
     ${altum||!F.tehn?'':`<span>Tehniskā dokumentācija pirms projekta</span><span>−${E(F.tehn)}</span>`}
     ${fundLoan>0?`<span>No ēkas uzkrājuma</span><span>−${E(fundLoan)}</span>`:''}
     <span class="tot">${LN}</span><span class="tot">${E(L)}</span>
-    <span>Ēkas maksājums mēnesī pēc būvdarbiem (${fmt(rate,3)} %, ${fmt(years)} g.)${fee>0?' + citas izmaksas':''}</span><span>${EM(H)}</span>
-    <span>Uz 1 m² = ${EM(H)} ÷ ${fmt(tot)} m², noapaļots uz augšu</span><span>${fmt(T,2)} €/m²</span>
-    <span class="tot">Jūsu maksājums = ${fmt(T,2)} €/m² × ${dz%1?fmt(dz,1):fmt(dz)} m²</span><span class="tot">${EM(aptPay)}</span>`;
+    <span>Ēkas maksājums mēnesī (${fmt(rate,3)} %, ${fmt(years)} g.)${fee>0?' + citas izmaksas':''}${hasSb?', ar valsts subsīdiju':''}</span><span>${EM(Hs)}</span>
+    <span>Uz 1 m² = ${EM(Hs)} ÷ ${fmt(tot)} m², noapaļots uz augšu</span><span>${fmt(Ts,2)} €/m²</span>
+    <span class="tot">Jūsu maksājums = ${fmt(Ts,2)} €/m² × ${dz%1?fmt(dz,1):fmt(dz)} m²</span><span class="tot">${EM(aptPayS)}</span>`;
   const key=[dz,tot,ser[0]].join('|');
   if(vars.length&&vars[0].key!==key){ vars=[]; storeVars(); drawVars(); g('save-msg').textContent='Ēkas vai dzīvokļa dati mainīti – iepriekšējie varianti dzēsti.'; }
-  last={key, who:`dzīvoklis ${dz%1?fmt(dz,1):fmt(dz)} m² · ēka ${fmt(tot)} m²`, parts:variantParts(sel,ownMode,fasK,pp,rate,years,altum,lin,gr), apt:apt.med, tm2:T, net:aptPay, v:3, paid:(subPP>0?Math.min(paidP,paidI):paid0)*share, sav:altum?null:savPct};
+  last={key, who:`dzīvoklis ${dz%1?fmt(dz,1):fmt(dz)} m² · ēka ${fmt(tot)} m²`, parts:variantParts(sel,ownMode,fasK,pp,rate,years,altum,lin,gr), apt:apt.med, tm2:Ts, net:aptPayS, v:4, paid:(subPP>0?Math.min(paidP,paidI):paid0)*share, sav:altum?null:savPct};
   g('save').disabled=vars.length>=MAXV;
   sched={l0,lp,li,gr,bm,share,fee,subPP,LN,rate,years,lin,L,dz,tot};
   if(!subPP&&schedV!=='0')schedV='0';
@@ -349,7 +351,7 @@ function drawSched(){
   g('t-sched').innerHTML=`<thead><tr>${head.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>`+
     schedRows.map(r=>`<tr${(r[0]-S.gr-1)%12===0&&r[0]>S.gr?' class="yr"':''}><td>${r[0]}${per(r[0])}</td>${r.slice(1).map(v=>`<td class="n">${f2(v)}</td>`).join('')}</tr>`).join('')+
     `<tr class="tot"><td>Kopā</td><td></td><td class="n">${f2(sum.i)}</td><td class="n">${f2(sum.p)}</td><td class="n">${f2(sum.pay)}</td>${fee>0?`<td class="n">${f2(sum.fee)}</td>`:''}${hasSub?`<td class="n">${f2(sum.sub)}</td>`:''}${B?`<td class="n">${f2(sum.cr)}</td>`:''}<td class="n">${f2(sum.net)}</td><td></td></tr></tbody>`;
-  g('sched-note').textContent=`${schedW==='apt'?`Jūsu dzīvoklis (${fmt(S.share*100,2)} % no ēkas)`:'Visa ēka'} · ${S.LN} ${E(S.L*k)} · ${fmt(S.rate,3)} % gadā · ${fmt(S.years)} gadi · ${S.lin?'lineārais':'anuitāte'} · labvēlības periods ${S.gr} mēn. · summas eiro. Mēneši skaitīti no aizdevuma izsniegšanas; procenti rēķināti no pilnās summas jau no 1. mēneša. ${A?'Subsīdija samazina atlikumu izmaksas mēnesī, un maksājums tiek pārrēķināts atlikušajam termiņam. ':B?'Subsīdiju ALTUM izmaksā bankai; šeit tā ieskaitīta nākamo 6 mēnešu maksājumos. ':''}${hasSub?`Pirmā subsīdijas izmaksa ${S.lp.first}. mēnesī (pieņēmums – aptuveni 3 mēneši pēc būvdarbu pabeigšanas), tālāk ik pēc 6 mēnešiem. `:''}Orientējošs aprēķins, nevis bankas piedāvājums.`;
+  g('sched-note').textContent=`${schedW==='apt'?`Jūsu dzīvoklis (${S.dz%1?fmt(S.dz,1):fmt(S.dz)}/${fmt(S.tot)} no ēkas)`:'Visa ēka'} · ${S.LN} ${E(S.L*k)} · ${fmt(S.rate,3)} % gadā · ${fmt(S.years)} gadi · ${S.lin?'lineārais':'anuitāte'} · labvēlības periods ${S.gr} mēn. · summas eiro. Mēneši skaitīti no aizdevuma izsniegšanas; procenti rēķināti no pilnās summas jau no 1. mēneša. ${A?'Subsīdija samazina atlikumu izmaksas mēnesī, un maksājums tiek pārrēķināts atlikušajam termiņam. ':B?'Subsīdiju ALTUM izmaksā bankai; šeit tā ieskaitīta nākamo 6 mēnešu maksājumos. ':''}${hasSub?`Pirmā subsīdijas izmaksa ${S.lp.first}. mēnesī (pieņēmums – aptuveni 3 mēneši pēc būvdarbu pabeigšanas), tālāk ik pēc 6 mēnešiem. `:''}Orientējošs aprēķins, nevis bankas piedāvājums.`;
   g('sched-msg').textContent='';
   window.__schedHead=head;
 }
@@ -368,9 +370,9 @@ function variantParts(sel,ownMode,fasK,pp,rate,years,altum,lin,gr){
     altum?'':(pp?`subsīdija ${fmt(pp,1)} pp`:'bez subsīdijas')].filter(Boolean);
 }
 // variantu salīdzinājums (saglabājas lietotāja pārlūkā)
-let vars=[]; try{vars=(JSON.parse(localStorage.getItem('calc-vars')||'[]')||[]).filter(v=>v&&v.key&&v.parts&&v.v===3);}catch(e){vars=[];}
+let vars=[]; try{vars=(JSON.parse(localStorage.getItem('calc-vars')||'[]')||[]).filter(v=>v&&v.key&&v.parts&&v.v===4);}catch(e){vars=[];}
 function storeVars(){try{localStorage.setItem('calc-vars',JSON.stringify(vars));}catch(e){}}
-const CMP_ROWS=[['Dzīvokļa daļa izmaksās','apt',E,1,''],['Maksājums uz 1 m² mēnesī<small>1. gadā pēc būvdarbiem, pirms subsīdijas</small>','tm2',x=>fmt(x,2)+' €/m²',1,'key'],['Jūsu dzīvoklim mēnesī<small>pirms subsīdijas</small>','net',EM,1,'key'],['Kopā samaksās<small>visā aizdevuma termiņā, ar izdevīgāko subsīdijas variantu</small>','paid',E,1,''],['Apkures ietaupījums<small>indikatīvi</small>','sav',x=>fmt(x*100)+' %',-1,'']];
+const CMP_ROWS=[['Dzīvokļa daļa izmaksās','apt',E,1,''],['Maksājums uz 1 m² mēnesī<small>1. gadā pēc labvēlības perioda, ar subsīdiju</small>','tm2',x=>fmt(x,2)+' €/m²',1,'key'],['Jūsu dzīvoklim mēnesī<small>1. gadā pēc labvēlības perioda, ar subsīdiju</small>','net',EM,1,'key'],['Kopā samaksās<small>visā aizdevuma termiņā, ar izdevīgāko subsīdijas variantu</small>','paid',E,1,''],['Apkures ietaupījums<small>indikatīvi</small>','sav',x=>fmt(x*100)+' %',-1,'']];
 function drawVars(){
   g('cmp-c').hidden=!vars.length;
   if(!vars.length)return;
