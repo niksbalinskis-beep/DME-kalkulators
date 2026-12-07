@@ -148,10 +148,11 @@ function calc(){
   const apt={lo:house.lo*share,med:house.med*share,hi:house.hi*share};
   const build=house.med/(1+relSum), tehn=thd?0:build*REL[0][2];
   // izmaksas
-  g('c-apt').textContent=E(apt.med);
-  g('c-apt-r').textContent=ownMode?`${fmt(share*100,2)} % no ${E(house.med)}`:`orientējoši ${E(apt.lo)}–${E(apt.hi)} (8 no 10 līdzīgām atjaunotām ēkām)`;
-  g('c-house').textContent=E(house.med);
-  g('c-house-r').textContent=ownMode?`pēc Jūsu ievadītās summas${resPct>0?` + finanšu rezerve ${fmt(resPct*100,1)} %`:''}`:`orientējoši ${E(house.lo)}–${E(house.hi)} (8 no 10 līdzīgām atjaunotām ēkām)`;
+  const kt=x=>String(Math.round(x/1000)).replace(/\B(?=(\d{3})+(?!\d))/g,'\u00a0'), kr=(a,b)=>`${kt(a)}–${kt(b)} tūkst. €`; // diapazons, noapaļots līdz tūkstošiem
+  g('c-apt').textContent=ownMode?E(apt.med):kr(apt.lo,apt.hi);
+  g('c-apt-r').textContent=ownMode?`${fmt(share*100,2)} % no ${E(house.med)}`:`8 no 10 līdzīgām atjaunotām ēkām izmaksas bijušas šajā diapazonā`;
+  g('c-house').textContent=ownMode?E(house.med):kr(house.lo,house.hi);
+  g('c-house-r').textContent=ownMode?`pēc Jūsu ievadītās summas${resPct>0?` + finanšu rezerve ${fmt(resPct*100,1)} %`:''}`:`8 no 10 līdzīgām atjaunotām ēkām izmaksas bijušas šajā diapazonā`;
   g('c-m2').textContent=`${fmt(house.med/tot)} €/m²`;
   g('c-m2-r').textContent=ownMode?`ēkas kopējā lietderīgā platība ${fmt(tot)} m²`:`orientējoši ${fmt(house.lo/tot)}–${fmt(house.hi/tot)} €/m² (8 no 10 līdzīgām atjaunotām ēkām) · ar PVN, būvdarbiem un saistītajām izmaksām · ēkas kopējā lietderīgā platība ${fmt(tot)} m²`;
   const span=Math.max(apt.hi,1)*1.1; g('rng-i').parentElement.hidden=ownMode;
