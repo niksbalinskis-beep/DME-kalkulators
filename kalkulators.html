@@ -18,7 +18,7 @@
 <div class="wrap">
 <header class="top">
   <h1>Daudzdzīvokļu dzīvojamās mājas indikatīvais atjaunošanas izmaksu kalkulators</h1>
-  <p class="sub" style="max-width:none;margin-top:14px;background:var(--warn-soft);border-left:4px solid var(--orange);color:var(--ink);padding:10px 14px;border-radius:0 var(--r) var(--r) 0"><b>Uzmanību! Aprēķini ir indikatīvi un atšķirties reālā situācijā.</b> Ēkas atjaunošanas izmaksas nosaka vairāku faktoru kopums, ko nav iespējams ietvert universālā veidā visām daudzdzīvokļu ēkām.</p>
+  <p class="sub" style="max-width:none;margin-top:14px;background:var(--warn-soft);border-left:4px solid var(--orange);color:var(--ink);padding:10px 14px;border-radius:0 var(--r) var(--r) 0"><b>Uzmanību! Aprēķini ir indikatīvi un atšķirsies reālā situācijā.</b> Ēkas atjaunošanas izmaksas nosaka vairāku faktoru kopums, ko nav iespējams ietvert universālā veidā visām daudzdzīvokļu ēkām.</p>
 </header>
 
 <div class="grid">
@@ -36,7 +36,7 @@
 
   <section class="q">
     <h2><span class="k">2</span>Plānotie atjaunošanas darbi</h2>
-    <span class="seg" role="group" aria-label="Izmaksu ievade"><button type="button" data-cm="works" aria-pressed="true">Izvēlos darbus</button><button type="button" data-cm="total" aria-pressed="false">Man ir zināmas precīzas izmaksas</button></span>
+    <span class="seg" role="group" aria-label="Izmaksu ievade"><button type="button" data-cm="works" aria-pressed="true">Precīzas izmaksas nav zināmas</button><button type="button" data-cm="total" aria-pressed="false">Man ir zināmas precīzas izmaksas</button></span>
     <div id="cm-works">
       <label class="f" id="fas-w" style="margin-bottom:8px"><span>Plānotais fasādes siltināšanas veids</span><select id="fas">
         <option value="">Nezinu</option>
@@ -46,7 +46,7 @@
       </select></label>
       <div class="pk" id="pk" role="radiogroup" aria-label="Darbu apjoms"></div>
       <div class="works" id="works" hidden></div>
-      <p class="hint" style="margin-top:8px;color:var(--bad);font-weight:600">Izmaksas ir indikatīvas, un aprēķinam ir informatīvs raksturs. Precīzas ēkas atjaunošanas izmaksas būs zināmas pēc ēkas tehniskās apsekošanas un būvdarbu iepirkuma rezultātiem.</p>
+      <p class="hint" style="margin-top:8px;color:var(--bad);font-weight:600">Izmaksas ir indikatīvas un aprēķinam ir informatīvs raksturs. Precīzas ēkas atjaunošanas izmaksas būs zināmas pēc ēkas tehniskās apsekošanas un būvdarbu iepirkuma rezultātiem.</p>
       <p class="hint" id="works-hint" style="margin-top:8px">Darbu saraksts atbilst energosertifikāta pielikumā un tehniskās apsekošanas aktā norādītajiem pasākumiem. Ja nezināt, atstājiet atzīmēto – tas ir parasts pilnas atjaunošanas komplekts.</p>
     </div>
     <div id="cm-total" hidden>
@@ -116,7 +116,6 @@
       <label class="f full"><span>Apdzīvotā vieta (siltuma tarifs)</span><select id="city"></select></label>
       <label class="f"><span>Siltuma tarifs ar PVN <span class="u">€/MWh</span></span><input type="text" inputmode="decimal" id="tarif" placeholder="no rēķina"></label>
     </div>
-    <p class="hint" id="city-note">Tarifu izmanto tikai apkures ietaupījuma aprēķinam – aizdevuma maksājumu tas nemaina. Saraksts – SPRK apstiprinātie tarifi bez PVN; aprēķinā pieskaita 12 % PVN. Varat ievadīt arī savu tarifu no rēķina. Ja ēkai ir sava gāzes vai malkas katlumāja, ierakstiet siltuma cenu €/MWh no apsaimniekotāja rēķina. Ja katram dzīvoklim ir sava apkure (gāze, malka, elektrība), kalkulators ietaupījumu neaprēķina – atslēdziet „Rādīt apkures ietaupījumu”.</p>
     <span class="hint" style="font-weight:600;color:var(--ink)">Ietaupījums no energosertifikāta, ja ir</span>
     <div class="row2">
       <label class="f"><span>Apkures patēriņš pirms <span class="u">kWh/m² gadā</span></span><input type="text" inputmode="decimal" id="cB" placeholder="nav obligāti"></label>
